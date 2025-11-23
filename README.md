@@ -1,17 +1,20 @@
 ## Introduction
-This project is an example of Redis cache implementation with Spring Boot.
+This project is an example of Redis / Valkey cache implementation with Spring Boot.
 
 ## Run the project
-### Redis
-You will need to launch a Redis instance on your computer before running the project.
+### Valkey
+Valkey is a free open-source project forked from Redis.
+If you choose to run Redis instead, just replace valkey-cli with redis-cli in the next steps.
 
-You can either install Redis directly on your machine or run it through Docker :
+You will need to launch a Valkey instance on your computer before running the project.
+
+You can either install Valkey directly on your machine or run it through Docker :
 ```
-docker run -p 6379:6379 redis
+docker run -p 6379:6379 valkey/valkey
 ```
 
 ### Application
-Once Redis has started, you can launch the Spring Boot project and try it out.
+Once Valkey has started, you can launch the Spring Boot project and try it out.
 
 Get all movies
 ```
@@ -55,16 +58,16 @@ curl --request GET \
   --url http://localhost:8090/redis-cache-example/actuator/health
 ```
 
-## Redis
-### redis-cli
-You can use redis-cli to manipulate the cache directly.
+## Valkey
+### valkey-cli
+You can use valkey-cli to manipulate the cache directly.
 
-If you started redis with docker, you can connect to the container and use redis-cli
+If you started valkey with docker, you can connect to the container and use valkey-cli
 ```
-docker exec -it <container_name> redis-cli
+docker exec -it <container_name> valkey-cli
 ```
 
-Once connected on redis-cli, you can use some useful commands:
+Once connected on valkey-cli, you can use some useful commands:
 
 Get all keys
 ```
@@ -151,7 +154,7 @@ The allkeys options are the same as volatile but they will also delete persisten
 
 For volatile options, if you are using persistent entries, it can lead to an error since those entries won't be deleted.
 
-You can retrieve the current applied policy on redis-cli
+You can retrieve the current applied policy on valkey-cli
 ```
 config get maxmemory-policy
 ```
