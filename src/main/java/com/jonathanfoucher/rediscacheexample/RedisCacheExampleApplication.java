@@ -7,7 +7,7 @@ import org.springframework.cache.annotation.EnableCaching;
 @EnableCaching
 @SpringBootApplication
 public class RedisCacheExampleApplication {
-    public static void main(String[] args) {
+    static void main(String[] args) {
         SpringApplication.run(RedisCacheExampleApplication.class, args);
     }
 }
