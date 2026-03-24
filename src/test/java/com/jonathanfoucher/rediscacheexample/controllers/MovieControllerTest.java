@@ -1,19 +1,18 @@
 package com.jonathanfoucher.rediscacheexample.controllers;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.json.JsonMapper;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.jonathanfoucher.rediscacheexample.data.dto.MovieDto;
 import com.jonathanfoucher.rediscacheexample.services.MovieService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
+import org.springframework.http.converter.json.JacksonJsonHttpMessageConverter;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import tools.jackson.databind.PropertyNamingStrategies;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -44,18 +43,14 @@ class MovieControllerTest {
     private static final String TITLE = "Some movie";
     private static final LocalDate RELEASE_DATE = LocalDate.of(2022, 7, 19);
 
-    private static final ObjectMapper objectMapper;
-
-    static {
-        objectMapper = JsonMapper.builder().
-                addModule(new JavaTimeModule())
-                .build();
-    }
+    private static final JsonMapper jsonMapper = JsonMapper.builder()
+            .propertyNamingStrategy(PropertyNamingStrategies.SNAKE_CASE)
+            .build();
 
     @BeforeEach
     void initEach() {
         mockMvc = MockMvcBuilders.standaloneSetup(movieController)
-                .setMessageConverters(new MappingJackson2HttpMessageConverter())
+                .setMessageConverters(new JacksonJsonHttpMessageConverter(jsonMapper))
                 .build();
     }
 
@@ -70,7 +65,7 @@ class MovieControllerTest {
         // WHEN / THEN
         mockMvc.perform(get(MOVIES_PATH))
                 .andExpect(status().isOk())
-                .andExpect(content().string(objectMapper.writeValueAsString(List.of(movie))));
+                .andExpect(content().string(jsonMapper.writeValueAsString(List.of(movie))));
 
         verify(movieService, times(1)).findAllCached();
     }
@@ -84,7 +79,7 @@ class MovieControllerTest {
         // WHEN / THEN
         mockMvc.perform(get(MOVIES_PATH))
                 .andExpect(status().isOk())
-                .andExpect(content().string(objectMapper.writeValueAsString(emptyList())));
+                .andExpect(content().string(jsonMapper.writeValueAsString(emptyList())));
 
         verify(movieService, times(1)).findAllCached();
     }
@@ -100,7 +95,7 @@ class MovieControllerTest {
         // WHEN / THEN
         mockMvc.perform(get(MOVIES_BY_ID_PATH, ID))
                 .andExpect(status().isOk())
-                .andExpect(content().string(objectMapper.writeValueAsString(movie)));
+                .andExpect(content().string(jsonMapper.writeValueAsString(movie)));
 
         verify(movieService, times(1)).findById(ID);
     }
@@ -126,7 +121,7 @@ class MovieControllerTest {
 
         // WHEN / THEN
         mockMvc.perform(post(MOVIES_PATH).contentType(APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(movie)))
+                        .content(jsonMapper.writeValueAsString(movie)))
                 .andExpect(status().isOk());
 
         ArgumentCaptor<MovieDto> capturedMovie = ArgumentCaptor.forClass(MovieDto.class);
